@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Fund } from "@/types/fund";
-import { formatNav } from "@/utils/fundAnalysis";
+import { formatNav, getFundAnalyses } from "@/utils/fundAnalysis";
 
 type PersonalProfitCardProps = {
   fund: Fund;
@@ -240,6 +240,7 @@ type InventoryRecordRowProps = {
 };
 
 function InventoryRecordRow({ fund, onDelete, onEdit, record }: InventoryRecordRowProps) {
+  const buySignal = getRecordBuySignal(fund);
   const profitPerUnit = fund.latestNav - record.purchaseNav;
   const returnRate = (profitPerUnit / record.purchaseNav) * 100;
   const currentValue = record.investmentAmount ? (record.investmentAmount / record.purchaseNav) * fund.latestNav : undefined;
@@ -254,12 +255,24 @@ function InventoryRecordRow({ fund, onDelete, onEdit, record }: InventoryRecordR
           <p className="text-xs font-semibold text-[#0066cc]">
             {record.fundName || fund.name} · {record.fundCode}
           </p>
-          <p className="text-sm font-semibold text-[#1d1d1f]">
-            買進淨值 {formatNav(record.purchaseNav, fund.currency)}
-          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <p className="text-sm font-semibold text-[#1d1d1f]">
+              買進淨值 {formatNav(record.purchaseNav, fund.currency)}
+            </p>
+            <span
+              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                buySignal.toneClassName
+              }`}
+            >
+              {buySignal.label}
+            </span>
+          </div>
           <p className="mt-1 text-xs text-[#86868b]">
             投入金額：{record.investmentAmount ? formatNav(record.investmentAmount, fund.currency) : "未輸入"} · 更新：
             {record.updatedAt}
+          </p>
+          <p className="mt-1 text-xs text-[#6e6e73]">
+            買進訊號通知：{buySignal.periodLabel} · {buySignal.detail}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -293,6 +306,30 @@ function InventoryRecordRow({ fund, onDelete, onEdit, record }: InventoryRecordR
       </div>
     </div>
   );
+}
+
+function getRecordBuySignal(fund: Fund) {
+  const analyses = getFundAnalyses(fund);
+  const buySignal = analyses.find((analysis) => analysis.lowPointTone === "good");
+  const watchSignal = analyses.find((analysis) => analysis.lowPointTone === "watch");
+  const signal = buySignal ?? watchSignal;
+
+  if (!signal) {
+    return {
+      detail: "目前高於平均 +10%，等待回落。",
+      label: "等待回落",
+      periodLabel: "尚無區間",
+      toneClassName: "bg-zinc-100 text-zinc-700",
+    };
+  }
+
+  return {
+    detail: signal.entryDetail,
+    label: signal.entryLabel,
+    periodLabel: signal.label,
+    toneClassName:
+      signal.lowPointTone === "good" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800",
+  };
 }
 
 type RecordMetricProps = {
