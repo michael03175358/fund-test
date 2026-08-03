@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { PersonalProfitCard } from "@/components/PersonalProfitCard";
 import { RangeTable } from "@/components/RangeTable";
 import type { Fund } from "@/types/fund";
 import { formatNav, formatPercent, getFundAnalyses } from "@/utils/fundAnalysis";
@@ -169,6 +170,8 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
                 />
               </div>
             ) : null}
+
+            <PersonalProfitCard fund={selectedFund} />
 
             <RangeTable fund={selectedFund} analyses={analyses} />
           </section>
