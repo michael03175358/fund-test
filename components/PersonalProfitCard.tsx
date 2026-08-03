@@ -44,6 +44,9 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-base font-semibold text-zinc-950">庫存損益</h2>
+          <p className="mt-1 text-sm font-semibold text-cyan-700">
+            {fund.name} · {fund.code}
+          </p>
           <p className="mt-1 text-sm text-zinc-500">輸入你的庫存買進淨值，對照目前淨值估算損益。</p>
         </div>
         <p className="text-xs font-medium text-zinc-500">目前淨值：{formatNav(fund.latestNav, fund.currency)}</p>
