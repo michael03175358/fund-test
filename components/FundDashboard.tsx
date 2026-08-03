@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { BuySignalNotification } from "@/components/BuySignalNotification";
 import { PersonalProfitCard } from "@/components/PersonalProfitCard";
 import { RangeTable } from "@/components/RangeTable";
 import type { Fund } from "@/types/fund";
@@ -54,6 +55,8 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
         </header>
 
         <PersonalProfitCard fund={selectedFund} funds={funds} />
+
+        <BuySignalNotification funds={funds} />
 
         <section className="grid min-w-0 gap-6 lg:grid-cols-[360px_1fr]">
           <aside className="flex min-w-0 flex-col gap-4">
