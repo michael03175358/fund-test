@@ -1,6 +1,10 @@
 import { FundDashboard } from "@/components/FundDashboard";
 import { getFeaturedFunds } from "@/data/liveFunds";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
+
 type HomeProps = {
   searchParams: Promise<{ fund?: string | string[] }>;
 };
