@@ -8,9 +8,22 @@ type PersonalProfitCardProps = {
   fund: Fund;
 };
 
+type InventoryRecord = {
+  id: string;
+  fundCode: string;
+  fundName: string;
+  investmentAmount?: number;
+  purchaseNav: number;
+  updatedAt: string;
+};
+
+const storageKey = "fund-inventory-records:v1";
+
 export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
   const [purchaseNavText, setPurchaseNavText] = useState("");
   const [investmentAmountText, setInvestmentAmountText] = useState("");
+  const [editingRecordId, setEditingRecordId] = useState<string>();
+  const [records, setRecords] = useState<InventoryRecord[]>(loadInventoryRecords);
 
   const result = useMemo(() => {
     const purchaseNav = parsePositiveNumber(purchaseNavText);
@@ -34,20 +47,74 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
     };
   }, [fund.latestNav, investmentAmountText, purchaseNavText]);
 
+  const fundRecords = records.filter((record) => record.fundCode === fund.code);
   const toneClassName =
     result && result.returnRate >= 0
       ? "border-emerald-200 bg-emerald-50 text-emerald-800"
       : "border-rose-200 bg-rose-50 text-rose-800";
+  const canSave = parsePositiveNumber(purchaseNavText) !== undefined;
+
+  function handleSaveRecord() {
+    const purchaseNav = parsePositiveNumber(purchaseNavText);
+    const investmentAmount = parsePositiveNumber(investmentAmountText);
+
+    if (!purchaseNav) {
+      return;
+    }
+
+    const nextRecord: InventoryRecord = {
+      id: editingRecordId ?? createRecordId(),
+      fundCode: fund.code,
+      fundName: fund.name,
+      investmentAmount,
+      purchaseNav,
+      updatedAt: formatRecordTime(),
+    };
+    const nextRecords = editingRecordId
+      ? records.map((record) => (record.id === editingRecordId ? nextRecord : record))
+      : [nextRecord, ...records];
+
+    setRecords(nextRecords);
+    saveInventoryRecords(nextRecords);
+    setEditingRecordId(undefined);
+    setPurchaseNavText("");
+    setInvestmentAmountText("");
+  }
+
+  function handleEditRecord(record: InventoryRecord) {
+    setEditingRecordId(record.id);
+    setPurchaseNavText(String(record.purchaseNav));
+    setInvestmentAmountText(record.investmentAmount ? String(record.investmentAmount) : "");
+  }
+
+  function handleDeleteRecord(recordId: string) {
+    const nextRecords = records.filter((record) => record.id !== recordId);
+
+    setRecords(nextRecords);
+    saveInventoryRecords(nextRecords);
+
+    if (editingRecordId === recordId) {
+      setEditingRecordId(undefined);
+      setPurchaseNavText("");
+      setInvestmentAmountText("");
+    }
+  }
+
+  function handleCancelEdit() {
+    setEditingRecordId(undefined);
+    setPurchaseNavText("");
+    setInvestmentAmountText("");
+  }
 
   return (
     <section className="rounded-lg bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-[#1d1d1f]">庫存損益</h2>
+          <h2 className="text-xl font-semibold text-[#1d1d1f]">個人淨值紀錄</h2>
           <p className="mt-1 text-sm font-semibold text-[#0066cc]">
             {fund.name} · {fund.code}
           </p>
-          <p className="mt-1 text-sm text-[#6e6e73]">輸入你的庫存買進淨值，對照目前淨值估算損益。</p>
+          <p className="mt-1 text-sm text-[#6e6e73]">記錄你的買進淨值，對照目前淨值估算庫存損益。</p>
         </div>
         <p className="text-xs font-medium text-[#6e6e73]">目前淨值：{formatNav(fund.latestNav, fund.currency)}</p>
       </div>
@@ -75,6 +142,26 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
         </label>
       </div>
 
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={handleSaveRecord}
+          disabled={!canSave}
+          className="h-10 rounded-full bg-[#0071e3] px-5 text-sm font-semibold text-white transition hover:bg-[#0066cc] disabled:cursor-not-allowed disabled:bg-zinc-300"
+        >
+          {editingRecordId ? "更新紀錄" : "儲存紀錄"}
+        </button>
+        {editingRecordId ? (
+          <button
+            type="button"
+            onClick={handleCancelEdit}
+            className="h-10 rounded-full bg-[#f5f5f7] px-5 text-sm font-semibold text-[#1d1d1f] ring-1 ring-black/5 transition hover:bg-white"
+          >
+            取消修改
+          </button>
+        ) : null}
+      </div>
+
       {result ? (
         <div className="mt-4 grid gap-3 md:grid-cols-4">
           <PersonalMetric label="報酬率" value={formatReturnRate(result.returnRate)} className={toneClassName} />
@@ -91,9 +178,33 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
         </div>
       ) : (
         <div className="mt-4 rounded-lg border border-dashed border-zinc-300 bg-[#fbfbfd] px-4 py-5 text-sm text-[#6e6e73]">
-          輸入買進淨值後，會立即顯示你的庫存損益。
+          輸入買進淨值後，會立即顯示你的庫存損益，也可以儲存成紀錄。
         </div>
       )}
+
+      <div className="mt-5 border-t border-zinc-100 pt-5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-sm font-semibold text-[#1d1d1f]">已記錄淨值</h3>
+          <p className="text-xs font-medium text-[#86868b]">{fundRecords.length} 筆</p>
+        </div>
+        {fundRecords.length > 0 ? (
+          <div className="mt-3 grid gap-3">
+            {fundRecords.map((record) => (
+              <InventoryRecordRow
+                key={record.id}
+                fund={fund}
+                record={record}
+                onDelete={handleDeleteRecord}
+                onEdit={handleEditRecord}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-3 rounded-lg bg-[#f5f5f7] px-4 py-4 text-sm text-[#6e6e73]">
+            尚未儲存紀錄。
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -113,6 +224,83 @@ function PersonalMetric({ label, value, className = "border-zinc-200 bg-[#f5f5f7
   );
 }
 
+type InventoryRecordRowProps = {
+  fund: Fund;
+  onDelete: (recordId: string) => void;
+  onEdit: (record: InventoryRecord) => void;
+  record: InventoryRecord;
+};
+
+function InventoryRecordRow({ fund, onDelete, onEdit, record }: InventoryRecordRowProps) {
+  const profitPerUnit = fund.latestNav - record.purchaseNav;
+  const returnRate = (profitPerUnit / record.purchaseNav) * 100;
+  const currentValue = record.investmentAmount ? (record.investmentAmount / record.purchaseNav) * fund.latestNav : undefined;
+  const profitAmount =
+    currentValue !== undefined && record.investmentAmount ? currentValue - record.investmentAmount : undefined;
+  const isPositive = returnRate >= 0;
+
+  return (
+    <div className="rounded-lg bg-[#f5f5f7] p-4 ring-1 ring-black/5">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-[#1d1d1f]">
+            買進淨值 {formatNav(record.purchaseNav, fund.currency)}
+          </p>
+          <p className="mt-1 text-xs text-[#86868b]">
+            投入金額：{record.investmentAmount ? formatNav(record.investmentAmount, fund.currency) : "未輸入"} · 更新：
+            {record.updatedAt}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onEdit(record)}
+            className="h-9 rounded-full bg-white px-4 text-xs font-semibold text-[#0066cc] ring-1 ring-black/5"
+          >
+            修改
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(record.id)}
+            className="h-9 rounded-full bg-white px-4 text-xs font-semibold text-[#d70015] ring-1 ring-black/5"
+          >
+            刪除
+          </button>
+        </div>
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <RecordMetric isPositive={isPositive} label="報酬率" value={formatReturnRate(returnRate)} />
+        <RecordMetric
+          isPositive={isPositive}
+          label="總損益"
+          value={profitAmount === undefined ? "未輸入金額" : formatNav(profitAmount, fund.currency)}
+        />
+        <RecordMetric
+          label="目前估值"
+          value={currentValue === undefined ? "未輸入金額" : formatNav(currentValue, fund.currency)}
+        />
+      </div>
+    </div>
+  );
+}
+
+type RecordMetricProps = {
+  isPositive?: boolean;
+  label: string;
+  value: string;
+};
+
+function RecordMetric({ isPositive, label, value }: RecordMetricProps) {
+  const valueClassName = isPositive === undefined ? "text-[#1d1d1f]" : isPositive ? "text-emerald-700" : "text-rose-700";
+
+  return (
+    <div className="rounded-md bg-white px-3 py-2">
+      <p className="text-xs text-[#86868b]">{label}</p>
+      <p className={`mt-1 text-sm font-semibold ${valueClassName}`}>{value}</p>
+    </div>
+  );
+}
+
 function parsePositiveNumber(value: string) {
   const number = Number(value.replace(/,/g, "").trim());
 
@@ -124,4 +312,62 @@ function formatReturnRate(value: number) {
     maximumFractionDigits: 2,
     minimumFractionDigits: 2,
   })}%`;
+}
+
+function createRecordId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function formatRecordTime() {
+  return new Intl.DateTimeFormat("zh-TW", {
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date());
+}
+
+function loadInventoryRecords() {
+  if (typeof window === "undefined") {
+    return [];
+  }
+
+  try {
+    const rawRecords = window.localStorage.getItem(storageKey);
+
+    if (!rawRecords) {
+      return [];
+    }
+
+    const parsedRecords = JSON.parse(rawRecords);
+
+    return Array.isArray(parsedRecords) ? parsedRecords.filter(isInventoryRecord) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveInventoryRecords(records: InventoryRecord[]) {
+  window.localStorage.setItem(storageKey, JSON.stringify(records));
+}
+
+function isInventoryRecord(value: unknown): value is InventoryRecord {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const record = value as InventoryRecord;
+
+  return (
+    typeof record.id === "string" &&
+    typeof record.fundCode === "string" &&
+    typeof record.fundName === "string" &&
+    typeof record.purchaseNav === "number" &&
+    Number.isFinite(record.purchaseNav)
+  );
 }
