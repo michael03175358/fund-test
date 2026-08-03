@@ -146,6 +146,8 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
               />
             </div>
 
+            <PersonalProfitCard fund={selectedFund} />
+
             {selectedFund.performance ? (
               <div className="grid gap-4 md:grid-cols-4">
                 <MetricCard
@@ -170,8 +172,6 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
                 />
               </div>
             ) : null}
-
-            <PersonalProfitCard fund={selectedFund} />
 
             <RangeTable fund={selectedFund} analyses={analyses} />
           </section>
