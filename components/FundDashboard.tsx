@@ -36,21 +36,20 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
   });
 
   return (
-    <main className="min-h-screen bg-[#f7f8f5] text-zinc-950">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <header className="flex flex-col gap-4 border-b border-zinc-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
+    <main className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f]">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6 lg:px-8">
+        <header className="flex flex-col items-center gap-4 py-8 text-center">
           <div>
-            <p className="text-sm font-semibold text-cyan-700">Fund NAV Range Analyzer</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-normal text-zinc-950 sm:text-4xl">
+            <p className="text-sm font-semibold text-[#0066cc]">Fund NAV Range Analyzer</p>
+            <h1 className="mt-3 text-4xl font-semibold tracking-normal text-[#1d1d1f] sm:text-6xl">
               基金淨值相對低點分析
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-600">
+            <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-[#6e6e73] sm:text-xl">
               用目前淨值對照日、月、季與 1 年、3 年、5 年歷史區間，快速判斷是否落在適合分批進場的相對低檔。
             </p>
           </div>
-          <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
-            <p className="text-xs font-medium text-zinc-500">資料狀態</p>
-            <p className="mt-1 text-sm font-semibold text-zinc-900">公開來源即時擷取</p>
+          <div className="rounded-full bg-white px-5 py-2 shadow-sm ring-1 ring-black/5">
+            <p className="text-sm font-semibold text-[#1d1d1f]">公開來源即時擷取</p>
           </div>
         </header>
 
@@ -58,8 +57,8 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
 
         <section className="grid min-w-0 gap-6 lg:grid-cols-[360px_1fr]">
           <aside className="flex min-w-0 flex-col gap-4">
-            <div className="rounded-lg border border-zinc-200 bg-white p-5">
-              <label htmlFor="fund-search" className="text-sm font-semibold text-zinc-900">
+            <div className="rounded-lg bg-white p-5 shadow-sm ring-1 ring-black/5">
+              <label htmlFor="fund-search" className="text-sm font-semibold text-[#1d1d1f]">
                 基金名稱或代號
               </label>
               <input
@@ -67,7 +66,7 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="例如 DSE11、DSP5 或 安聯"
-                className="mt-3 h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none transition focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100"
+                className="mt-3 h-11 w-full rounded-md border border-zinc-200 bg-[#f5f5f7] px-3 text-sm text-[#1d1d1f] outline-none transition focus:border-[#0066cc] focus:bg-white focus:ring-2 focus:ring-[#0066cc]/15"
               />
               <div className="mt-4 flex flex-col gap-2">
                 {filteredFunds.map((fund) => {
@@ -78,30 +77,30 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
                       key={fund.code}
                       href={`/?fund=${encodeURIComponent(fund.code)}#analysis`}
                       target="_self"
-                      className={`rounded-lg border px-3 py-3 text-left transition ${
+                      className={`rounded-lg px-3 py-3 text-left ring-1 ring-inset transition ${
                         isSelected
-                          ? "border-cyan-600 bg-cyan-50"
-                          : "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50"
+                          ? "bg-[#e8f3ff] ring-[#0071e3]"
+                          : "bg-[#f5f5f7] ring-black/5 hover:bg-white hover:ring-black/10"
                       }`}
                     >
                       <span className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-semibold text-zinc-950">{fund.name}</span>
-                        <span className="text-xs font-semibold text-zinc-500">{fund.code}</span>
+                        <span className="text-sm font-semibold text-[#1d1d1f]">{fund.name}</span>
+                        <span className="text-xs font-semibold text-[#86868b]">{fund.code}</span>
                       </span>
                       {isSelected ? (
-                        <span className="mt-2 inline-flex rounded-md bg-cyan-700 px-2 py-1 text-xs font-semibold text-white">
+                        <span className="mt-2 inline-flex rounded-md bg-[#0071e3] px-2 py-1 text-xs font-semibold text-white">
                           目前選取
                         </span>
                       ) : (
-                        <span className="mt-2 inline-flex rounded-md bg-zinc-100 px-2 py-1 text-xs font-semibold text-zinc-600">
+                        <span className="mt-2 inline-flex rounded-md bg-white px-2 py-1 text-xs font-semibold text-[#6e6e73]">
                           點選查看分析
                         </span>
                       )}
-                      <span className="mt-1 block text-xs text-zinc-500">
+                      <span className="mt-1 block text-xs text-[#6e6e73]">
                         {fund.category} · {fund.riskLevel}
                       </span>
                       {fund.aliases?.length ? (
-                        <span className="mt-1 block text-xs font-medium text-cyan-700">
+                        <span className="mt-1 block text-xs font-medium text-[#0066cc]">
                           搜尋代號：{fund.aliases.slice(0, 2).join(" / ")}
                         </span>
                       ) : null}
@@ -109,7 +108,7 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
                   );
                 })}
                 {filteredFunds.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-zinc-300 px-3 py-6 text-center text-sm text-zinc-500">
+                  <div className="rounded-lg border border-dashed border-zinc-300 px-3 py-6 text-center text-sm text-[#6e6e73]">
                     查無符合的基金
                   </div>
                 ) : null}
@@ -117,7 +116,7 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
             </div>
 
             <div
-              className={`rounded-lg border p-5 ${
+              className={`rounded-lg p-5 shadow-sm ring-1 ring-black/5 ${
                 summaryToneClassName[fiveYearAnalysis.lowPointTone]
               }`}
             >
@@ -129,7 +128,7 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
             </div>
           </aside>
 
-          <section id="analysis" ref={analysisRef} className="scroll-mt-4 flex min-w-0 flex-col gap-6">
+          <section id="analysis" ref={analysisRef} className="scroll-mt-4 flex min-w-0 flex-col gap-5">
             <div className="grid gap-4 md:grid-cols-3">
               <MetricCard
                 label="目前淨值"
@@ -189,10 +188,10 @@ type MetricCardProps = {
 
 function MetricCard({ label, value, detail }: MetricCardProps) {
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-5">
-      <p className="text-sm font-medium text-zinc-500">{label}</p>
-      <p className="mt-2 min-h-9 text-2xl font-semibold tracking-normal text-zinc-950">{value}</p>
-      <p className="mt-2 text-sm text-zinc-500">{detail}</p>
+    <div className="rounded-lg bg-white p-5 shadow-sm ring-1 ring-black/5">
+      <p className="text-sm font-medium text-[#6e6e73]">{label}</p>
+      <p className="mt-2 min-h-9 text-2xl font-semibold tracking-normal text-[#1d1d1f]">{value}</p>
+      <p className="mt-2 text-sm text-[#6e6e73]">{detail}</p>
     </div>
   );
 }

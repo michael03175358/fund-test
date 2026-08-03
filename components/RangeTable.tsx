@@ -14,13 +14,13 @@ const toneClassName = {
 
 export function RangeTable({ fund, analyses }: RangeTableProps) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg border border-zinc-200 bg-white">
-      <div className="border-b border-zinc-200 px-5 py-4">
-        <h2 className="text-base font-semibold text-zinc-950">歷史區間分析</h2>
+    <div className="min-w-0 overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/5">
+      <div className="border-b border-zinc-100 px-5 py-5">
+        <h2 className="text-xl font-semibold text-[#1d1d1f]">歷史區間分析</h2>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] text-left text-sm">
-          <thead className="bg-zinc-50 text-xs font-semibold uppercase tracking-normal text-zinc-500">
+          <thead className="bg-[#fbfbfd] text-xs font-semibold uppercase tracking-normal text-[#6e6e73]">
             <tr>
               <th className="px-5 py-3">期間</th>
               <th className="px-5 py-3">最低淨值</th>
@@ -30,18 +30,18 @@ export function RangeTable({ fund, analyses }: RangeTableProps) {
               <th className="px-5 py-3">訊號</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-200">
+          <tbody className="divide-y divide-zinc-100">
             {analyses.map((analysis) => (
-              <tr key={analysis.id} className="text-zinc-700">
-                <td className="px-5 py-4 font-medium text-zinc-950">{analysis.label}</td>
+              <tr key={analysis.id} className="text-[#6e6e73]">
+                <td className="px-5 py-4 font-medium text-[#1d1d1f]">{analysis.label}</td>
                 <td className="px-5 py-4">{formatNav(analysis.min, fund.currency)}</td>
                 <td className="px-5 py-4">{formatNav(analysis.max, fund.currency)}</td>
                 <td className="px-5 py-4">{formatNav(analysis.average, fund.currency)}</td>
                 <td className="px-5 py-4">
-                  <div className="font-semibold text-zinc-950">
+                  <div className="font-semibold text-[#1d1d1f]">
                     -10%：{formatNav(analysis.lowEntryNav, fund.currency)}
                   </div>
-                  <div className="mt-1 text-xs text-zinc-500">
+                  <div className="mt-1 text-xs text-[#86868b]">
                     +10%：{formatNav(analysis.watchEntryNav, fund.currency)}
                   </div>
                 </td>
