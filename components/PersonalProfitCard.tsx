@@ -118,7 +118,7 @@ export function PersonalProfitCard({ fund, funds }: PersonalProfitCardProps) {
           <p className="mt-1 text-sm font-semibold text-[#0066cc]">
             {formFund.name} · {formFund.code}
           </p>
-          <p className="mt-1 text-sm text-[#6e6e73]">記錄你的買進淨值，對照目前淨值估算庫存損益。</p>
+          <p className="mt-1 text-sm text-[#6e6e73]">記錄你的買進淨值，投入金額以台幣估算庫存損益。</p>
         </div>
         <p className="text-xs font-medium text-[#6e6e73]">目前淨值：{formatNav(formFund.latestNav, formFund.currency)}</p>
       </div>
@@ -135,12 +135,12 @@ export function PersonalProfitCard({ fund, funds }: PersonalProfitCardProps) {
           />
         </label>
         <label className="block">
-          <span className="text-sm font-semibold text-[#1d1d1f]">投入金額</span>
+          <span className="text-sm font-semibold text-[#1d1d1f]">投入金額（台幣）</span>
           <input
             value={investmentAmountText}
             onChange={(event) => setInvestmentAmountText(event.target.value)}
             inputMode="decimal"
-            placeholder="可選，例如 100000"
+            placeholder="可選，例如 100000 台幣"
             className="mt-2 h-12 w-full rounded-md border border-zinc-200 bg-[#f5f5f7] px-3 text-sm text-[#1d1d1f] outline-none transition focus:border-[#0066cc] focus:bg-white focus:ring-2 focus:ring-[#0066cc]/15"
           />
         </label>
@@ -172,11 +172,11 @@ export function PersonalProfitCard({ fund, funds }: PersonalProfitCardProps) {
           <PersonalMetric label="每單位損益" value={formatNav(result.profitPerUnit, formFund.currency)} className={toneClassName} />
           <PersonalMetric
             label="目前估值"
-            value={result.currentValue === undefined ? "未輸入金額" : formatNav(result.currentValue, formFund.currency)}
+            value={result.currentValue === undefined ? "未輸入金額" : formatTwd(result.currentValue)}
           />
           <PersonalMetric
             label="總損益"
-            value={result.profitAmount === undefined ? "未輸入金額" : formatNav(result.profitAmount, formFund.currency)}
+            value={result.profitAmount === undefined ? "未輸入金額" : formatTwd(result.profitAmount)}
             className={result.profitAmount === undefined ? undefined : toneClassName}
           />
         </div>
@@ -268,7 +268,7 @@ function InventoryRecordRow({ fund, onDelete, onEdit, record }: InventoryRecordR
             </span>
           </div>
           <p className="mt-1 text-xs text-[#86868b]">
-            投入金額：{record.investmentAmount ? formatNav(record.investmentAmount, fund.currency) : "未輸入"} · 更新：
+            投入金額：{record.investmentAmount ? formatTwd(record.investmentAmount) : "未輸入"} · 更新：
             {record.updatedAt}
           </p>
           <p className="mt-1 text-xs text-[#6e6e73]">
@@ -297,11 +297,11 @@ function InventoryRecordRow({ fund, onDelete, onEdit, record }: InventoryRecordR
         <RecordMetric
           isPositive={isPositive}
           label="總損益"
-          value={profitAmount === undefined ? "未輸入金額" : formatNav(profitAmount, fund.currency)}
+          value={profitAmount === undefined ? "未輸入金額" : formatTwd(profitAmount)}
         />
         <RecordMetric
           label="目前估值"
-          value={currentValue === undefined ? "未輸入金額" : formatNav(currentValue, fund.currency)}
+          value={currentValue === undefined ? "未輸入金額" : formatTwd(currentValue)}
         />
       </div>
     </div>
@@ -360,6 +360,14 @@ function formatReturnRate(value: number) {
     maximumFractionDigits: 2,
     minimumFractionDigits: 2,
   })}%`;
+}
+
+function formatTwd(value: number) {
+  return new Intl.NumberFormat("zh-TW", {
+    style: "currency",
+    currency: "TWD",
+    maximumFractionDigits: 0,
+  }).format(value);
 }
 
 function createRecordId() {
