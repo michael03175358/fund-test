@@ -54,6 +54,8 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
           </div>
         </header>
 
+        <PersonalProfitCard fund={selectedFund} />
+
         <section className="grid min-w-0 gap-6 lg:grid-cols-[360px_1fr]">
           <aside className="flex min-w-0 flex-col gap-4">
             <div className="rounded-lg border border-zinc-200 bg-white p-5">
@@ -145,8 +147,6 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
                 detail={fiveYearAnalysis.lowPointLabel}
               />
             </div>
-
-            <PersonalProfitCard fund={selectedFund} />
 
             {selectedFund.performance ? (
               <div className="grid gap-4 md:grid-cols-4">

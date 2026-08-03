@@ -43,8 +43,8 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
     <section className="rounded-lg border border-zinc-200 bg-white p-5">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-zinc-950">個人損益淨值</h2>
-          <p className="mt-1 text-sm text-zinc-500">輸入你的買進淨值，對照目前淨值估算個人損益。</p>
+          <h2 className="text-base font-semibold text-zinc-950">庫存損益</h2>
+          <p className="mt-1 text-sm text-zinc-500">輸入你的庫存買進淨值，對照目前淨值估算損益。</p>
         </div>
         <p className="text-xs font-medium text-zinc-500">目前淨值：{formatNav(fund.latestNav, fund.currency)}</p>
       </div>
@@ -88,7 +88,7 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
         </div>
       ) : (
         <div className="mt-4 rounded-lg border border-dashed border-zinc-300 px-4 py-5 text-sm text-zinc-500">
-          輸入買進淨值後，會立即顯示你的個人損益。
+          輸入買進淨值後，會立即顯示你的庫存損益。
         </div>
       )}
     </section>
