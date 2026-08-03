@@ -53,7 +53,7 @@ export function FundDashboard({ funds, initialSelectedCode }: FundDashboardProps
           </div>
         </header>
 
-        <PersonalProfitCard fund={selectedFund} />
+        <PersonalProfitCard fund={selectedFund} funds={funds} />
 
         <section className="grid min-w-0 gap-6 lg:grid-cols-[360px_1fr]">
           <aside className="flex min-w-0 flex-col gap-4">

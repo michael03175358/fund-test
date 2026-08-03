@@ -6,6 +6,7 @@ import { formatNav } from "@/utils/fundAnalysis";
 
 type PersonalProfitCardProps = {
   fund: Fund;
+  funds: Fund[];
 };
 
 type InventoryRecord = {
@@ -19,11 +20,14 @@ type InventoryRecord = {
 
 const storageKey = "fund-inventory-records:v1";
 
-export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
+export function PersonalProfitCard({ fund, funds }: PersonalProfitCardProps) {
   const [purchaseNavText, setPurchaseNavText] = useState("");
   const [investmentAmountText, setInvestmentAmountText] = useState("");
   const [editingRecordId, setEditingRecordId] = useState<string>();
   const [records, setRecords] = useState<InventoryRecord[]>(loadInventoryRecords);
+  const fundByCode = useMemo(() => new Map(funds.map((fundItem) => [fundItem.code, fundItem])), [funds]);
+  const editingRecord = records.find((record) => record.id === editingRecordId);
+  const formFund = editingRecord ? fundByCode.get(editingRecord.fundCode) ?? fund : fund;
 
   const result = useMemo(() => {
     const purchaseNav = parsePositiveNumber(purchaseNavText);
@@ -33,10 +37,10 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
       return undefined;
     }
 
-    const profitPerUnit = fund.latestNav - purchaseNav;
+    const profitPerUnit = formFund.latestNav - purchaseNav;
     const returnRate = (profitPerUnit / purchaseNav) * 100;
     const units = investmentAmount ? investmentAmount / purchaseNav : undefined;
-    const currentValue = units ? units * fund.latestNav : undefined;
+    const currentValue = units ? units * formFund.latestNav : undefined;
     const profitAmount = currentValue !== undefined && investmentAmount ? currentValue - investmentAmount : undefined;
 
     return {
@@ -45,9 +49,8 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
       profitPerUnit,
       returnRate,
     };
-  }, [fund.latestNav, investmentAmountText, purchaseNavText]);
+  }, [formFund.latestNav, investmentAmountText, purchaseNavText]);
 
-  const fundRecords = records.filter((record) => record.fundCode === fund.code);
   const toneClassName =
     result && result.returnRate >= 0
       ? "border-emerald-200 bg-emerald-50 text-emerald-800"
@@ -62,10 +65,11 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
       return;
     }
 
+    const existingRecord = records.find((record) => record.id === editingRecordId);
     const nextRecord: InventoryRecord = {
       id: editingRecordId ?? createRecordId(),
-      fundCode: fund.code,
-      fundName: fund.name,
+      fundCode: existingRecord?.fundCode ?? fund.code,
+      fundName: existingRecord?.fundName ?? fund.name,
       investmentAmount,
       purchaseNav,
       updatedAt: formatRecordTime(),
@@ -112,11 +116,11 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
         <div>
           <h2 className="text-xl font-semibold text-[#1d1d1f]">個人淨值紀錄</h2>
           <p className="mt-1 text-sm font-semibold text-[#0066cc]">
-            {fund.name} · {fund.code}
+            {formFund.name} · {formFund.code}
           </p>
           <p className="mt-1 text-sm text-[#6e6e73]">記錄你的買進淨值，對照目前淨值估算庫存損益。</p>
         </div>
-        <p className="text-xs font-medium text-[#6e6e73]">目前淨值：{formatNav(fund.latestNav, fund.currency)}</p>
+        <p className="text-xs font-medium text-[#6e6e73]">目前淨值：{formatNav(formFund.latestNav, formFund.currency)}</p>
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -165,14 +169,14 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
       {result ? (
         <div className="mt-4 grid gap-3 md:grid-cols-4">
           <PersonalMetric label="報酬率" value={formatReturnRate(result.returnRate)} className={toneClassName} />
-          <PersonalMetric label="每單位損益" value={formatNav(result.profitPerUnit, fund.currency)} className={toneClassName} />
+          <PersonalMetric label="每單位損益" value={formatNav(result.profitPerUnit, formFund.currency)} className={toneClassName} />
           <PersonalMetric
             label="目前估值"
-            value={result.currentValue === undefined ? "未輸入金額" : formatNav(result.currentValue, fund.currency)}
+            value={result.currentValue === undefined ? "未輸入金額" : formatNav(result.currentValue, formFund.currency)}
           />
           <PersonalMetric
             label="總損益"
-            value={result.profitAmount === undefined ? "未輸入金額" : formatNav(result.profitAmount, fund.currency)}
+            value={result.profitAmount === undefined ? "未輸入金額" : formatNav(result.profitAmount, formFund.currency)}
             className={result.profitAmount === undefined ? undefined : toneClassName}
           />
         </div>
@@ -184,20 +188,24 @@ export function PersonalProfitCard({ fund }: PersonalProfitCardProps) {
 
       <div className="mt-5 border-t border-zinc-100 pt-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold text-[#1d1d1f]">已記錄淨值</h3>
-          <p className="text-xs font-medium text-[#86868b]">{fundRecords.length} 筆</p>
+          <h3 className="text-sm font-semibold text-[#1d1d1f]">全部已記錄淨值</h3>
+          <p className="text-xs font-medium text-[#86868b]">{records.length} 筆</p>
         </div>
-        {fundRecords.length > 0 ? (
+        {records.length > 0 ? (
           <div className="mt-3 grid gap-3">
-            {fundRecords.map((record) => (
-              <InventoryRecordRow
-                key={record.id}
-                fund={fund}
-                record={record}
-                onDelete={handleDeleteRecord}
-                onEdit={handleEditRecord}
-              />
-            ))}
+            {records.map((record) => {
+              const recordFund = fundByCode.get(record.fundCode) ?? fund;
+
+              return (
+                <InventoryRecordRow
+                  key={record.id}
+                  fund={recordFund}
+                  record={record}
+                  onDelete={handleDeleteRecord}
+                  onEdit={handleEditRecord}
+                />
+              );
+            })}
           </div>
         ) : (
           <div className="mt-3 rounded-lg bg-[#f5f5f7] px-4 py-4 text-sm text-[#6e6e73]">
@@ -243,6 +251,9 @@ function InventoryRecordRow({ fund, onDelete, onEdit, record }: InventoryRecordR
     <div className="rounded-lg bg-[#f5f5f7] p-4 ring-1 ring-black/5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
+          <p className="text-xs font-semibold text-[#0066cc]">
+            {record.fundName || fund.name} · {record.fundCode}
+          </p>
           <p className="text-sm font-semibold text-[#1d1d1f]">
             買進淨值 {formatNav(record.purchaseNav, fund.currency)}
           </p>
